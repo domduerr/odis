@@ -295,8 +295,7 @@ mod tests {
     }
 
     fn is_sound_implication<T>(ctx: &FormalContext<T>, premise: &BitSet, conclusion: &BitSet) -> bool {
-        for g in 0..ctx.objects.len() {
-            let obj_attrs = &ctx.atomic_object_derivations[g];
+        for obj_attrs in ctx.atomic_object_derivations.iter().take(ctx.objects.len()) {
             if premise.is_subset(obj_attrs) && !conclusion.is_subset(obj_attrs) {
                 return false;
             }

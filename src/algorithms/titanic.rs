@@ -26,8 +26,8 @@ impl IcebergConceptEnumerator for Titanic {
 /// i.e. every attribute shared by all objects in the extent.
 fn closure_from_extent<T>(extent: &BitSet, num_attrs: usize, ctx: &FormalContext<T>) -> BitSet {
     let mut closure = BitSet::with_capacity(num_attrs);
-    for m in 0..num_attrs {
-        if extent.is_subset(&ctx.atomic_attribute_derivations[m]) {
+    for (m, col) in ctx.atomic_attribute_derivations.iter().enumerate().take(num_attrs) {
+        if extent.is_subset(col) {
             closure.insert(m);
         }
     }
