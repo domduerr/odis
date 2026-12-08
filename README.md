@@ -8,7 +8,7 @@ concept enumeration, implication bases, lattice drawing, and attribute explorati
 
 ```toml
 [dependencies]
-odis = "2026.12.0"
+odis = "2026.12.1"
 ```
 
 ## Quick start
