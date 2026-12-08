@@ -577,7 +577,7 @@ fn linear_order_matrix(order: &[usize], node_count: usize, words: usize) -> Vec<
     matrix
 }
 
-/// Height of each node: how many nodes sit above it in the extension.
+/// Height of each node: how many nodes sit below it in the extension.
 fn positions_from_matrix(matrix: &[u64], node_count: usize, words: usize) -> Vec<f64> {
     (0..node_count)
         .map(|u| {
