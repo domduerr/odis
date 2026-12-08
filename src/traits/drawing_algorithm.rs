@@ -15,8 +15,9 @@ use crate::data_structures::{drawing::Drawing, lattice::Lattice, poset::Poset};
 /// # Output guarantees
 /// - If `Some(drawing)` is returned, `drawing.coordinates.len()` equals
 ///   the number of nodes in the lattice (`lattice.poset.nodes.len()`).
-/// - All coordinates are finite `f64` values in the algorithm's native space.
-///   Viewport scaling is the consumer's responsibility.
+/// - All coordinates are finite `f64` values in the algorithm's native space,
+///   in which `y` points up: the upper end of every covering edge has the
+///   larger `y`. Viewport scaling is the consumer's responsibility.
 ///
 /// # Complexity
 /// - `DimDraw`: annealed incumbent plus branch-and-bound over one

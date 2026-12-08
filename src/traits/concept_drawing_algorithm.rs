@@ -35,8 +35,8 @@ use crate::data_structures::{
 /// - If `Some(drawing)` is returned, `drawing.coordinates.len()` equals the
 ///   number of nodes, indexed in node order.
 /// - All coordinates are finite `f64` values in the algorithm's native space,
-///   in which the top of the order has the *smallest* `y`. Viewport scaling is
-///   the consumer's responsibility.
+///   in which `y` points up: the upper end of every covering edge has the
+///   larger `y`. Viewport scaling is the consumer's responsibility.
 pub trait ConceptDrawingAlgorithm {
     /// Compute a 2D layout for an order of formal concepts.
     ///

@@ -839,6 +839,31 @@ mod tests {
         );
     }
 
+    /// The convention of the drawing traits: `y` points up, as in a line
+    /// diagram, so the upper end of every covering edge has the larger `y`.
+    /// DimFlux checks the same in its own tests.
+    #[test]
+    fn test_layouts_draw_every_edge_upward() {
+        use crate::algorithms::dimdraw::DimDraw;
+        use crate::algorithms::sugiyama::Sugiyama;
+        use crate::traits::DrawingAlgorithm;
+
+        let lattice = load_living_beings().concept_lattice().unwrap();
+        let drawings = [
+            ("DimDraw", DimDraw { budget: SearchBudget::Milliseconds(200) }.draw(&lattice)),
+            ("Sugiyama", Sugiyama { vertex_spacing: 1 }.draw(&lattice)),
+        ];
+        for (name, drawing) in drawings {
+            let coordinates = drawing.expect("layout returned None").coordinates;
+            for &(lower, upper) in &lattice.poset.covering_edges {
+                assert!(
+                    coordinates[upper as usize].1 > coordinates[lower as usize].1,
+                    "{name}: edge {lower} ≺ {upper} is not drawn upward"
+                );
+            }
+        }
+    }
+
     #[test]
     fn test_dimdraw_stops_after_timeout_budget() {
         use crate::algorithms::dimdraw::DimDraw;

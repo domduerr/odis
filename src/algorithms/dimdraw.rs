@@ -709,7 +709,7 @@ impl DimDraw {
         let p1 = positions_from_matrix(&solver.best[..stride], node_count, words);
         let p2 = positions_from_matrix(&solver.best[stride..], node_count, words);
         let coordinates: Vec<(f64, f64)> = (0..node_count)
-            .map(|i| (p1[i] - p2[i], -(p1[i] + p2[i])))
+            .map(|i| (p1[i] - p2[i], p1[i] + p2[i]))
             .collect();
         if !coordinates.iter().all(|(x, y)| x.is_finite() && y.is_finite()) {
             return None;

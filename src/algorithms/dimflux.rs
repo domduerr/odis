@@ -168,10 +168,7 @@ impl ConceptDrawingAlgorithm for DimFlux {
             return Some(initial);
         }
 
-        // DimDraw works in the odis convention, where the top of the lattice
-        // has the smallest y; the force model reads better the other way up.
-        //
-        // It also hands back the raw realizer coordinates rotated by 45°, which
+        // DimDraw hands back the raw realizer coordinates rotated by 45°, which
         // leaves the diagram half as wide as it is tall. Stretching by `√2`
         // across and squeezing by `√½` down is the canonical way to read such a
         // diagram — it restores the aspect ratio the two linear extensions
@@ -184,7 +181,7 @@ impl ConceptDrawingAlgorithm for DimFlux {
         let target: Vec<[f64; 2]> = initial
             .coordinates
             .iter()
-            .map(|&(x, y)| [x * SQRT_2, -y / SQRT_2])
+            .map(|&(x, y)| [x * SQRT_2, y / SQRT_2])
             .collect();
 
         let mut vectors = project(&model, &target)?;
@@ -217,7 +214,7 @@ impl ConceptDrawingAlgorithm for DimFlux {
         }
 
         Some(Drawing::new(
-            positions.iter().map(|p| (p[0], -p[1])).collect(),
+            positions.iter().map(|p| (p[0], p[1])).collect(),
         ))
     }
 }
@@ -795,9 +792,10 @@ mod tests {
         (lattice, model)
     }
 
-    /// Back into the upper-is-up convention the model works in.
+    /// The drawing as positions for the model, which shares its upper-is-up
+    /// convention.
     fn upward(drawing: &Drawing) -> Vec<[f64; 2]> {
-        drawing.coordinates.iter().map(|&(x, y)| [x, -y]).collect()
+        drawing.coordinates.iter().map(|&(x, y)| [x, y]).collect()
     }
 
     fn mean(points: &[[f64; 2]], axis: usize) -> f64 {
@@ -864,8 +862,8 @@ mod tests {
         }
     }
 
-    /// The hard constraint: every covering edge points upward, which in the
-    /// odis convention means the upper concept has the smaller y.
+    /// The hard constraint: every covering edge points upward, which means the
+    /// upper concept has the larger y.
     #[test]
     fn test_dimflux_output_is_a_line_diagram() {
         for name in CONTEXTS {
@@ -877,7 +875,7 @@ mod tests {
             );
             for &(lower, upper) in &lattice.poset.covering_edges {
                 assert!(
-                    drawing.coordinates[upper as usize].1 < drawing.coordinates[lower as usize].1,
+                    drawing.coordinates[upper as usize].1 > drawing.coordinates[lower as usize].1,
                     "{name}: edge {lower} ≺ {upper} is not drawn upward"
                 );
             }
@@ -1185,7 +1183,7 @@ mod tests {
                 for &(lower, upper) in &iceberg.poset.covering_edges {
                     assert!(
                         drawing.coordinates[upper as usize].1
-                            < drawing.coordinates[lower as usize].1,
+                            > drawing.coordinates[lower as usize].1,
                         "{name}/{threshold}: edge {lower} ≺ {upper} is not drawn upward"
                     );
                 }

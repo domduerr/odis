@@ -39,7 +39,9 @@ impl Sugiyama {
             for (node_id, (x, y)) in &layout_points {
                 let idx = *node_id;
                 if idx < n {
-                    coords[idx] = (x_offset + *x as f64, *y as f64);
+                    // rust_sugiyama draws every edge pointing down, away from
+                    // its source; the source of an edge here is its lower end.
+                    coords[idx] = (x_offset + *x as f64, (-*y) as f64);
                 }
             }
             x_offset += width as f64 + self.vertex_spacing as f64;

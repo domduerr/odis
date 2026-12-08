@@ -1,7 +1,9 @@
 /// A positional layout: maps each node (by Vec index) to a 2D coordinate.
 ///
-/// Coordinates are in the algorithm's native space (not scaled to viewport).
-/// Viewport scaling is the consumer's responsibility (e.g., `odis-web`).
+/// Coordinates are in the algorithm's native space (not scaled to viewport),
+/// with `y` pointing up as in a line diagram: of two comparable nodes, the
+/// greater one has the larger `y`. Viewport scaling is the consumer's
+/// responsibility (e.g., `odis-web`).
 ///
 /// `coordinates[i]` is the position of the node with ID `i`.
 pub struct Drawing {
@@ -29,6 +31,10 @@ impl Drawing {
     /// Linearly scale the raw algorithm coordinates to fit a viewport of the given
     /// dimensions. Returns a parallel `Vec<(f64, f64)>` where each pair is the
     /// scaled `(x, y)` position of the corresponding node in pixels.
+    ///
+    /// The `y` axis is turned around on the way: a drawing has `y` pointing up,
+    /// a viewport has it pointing down, so the top of the drawing lands at the
+    /// top of the viewport.
     ///
     /// Coordinates are mapped so that the graph fills `[margin, dim-margin]` on
     /// each axis. When all source points are identical (degenerate case) the
@@ -97,7 +103,7 @@ impl Drawing {
             .iter()
             .map(|&(x, y)| {
                 let scaled_x = (x - center_x) * x_coef + canvas_center_x;
-                let scaled_y = (y - center_y) * y_coef + canvas_center_y;
+                let scaled_y = (center_y - y) * y_coef + canvas_center_y;
                 let pos_key = (scaled_x as i32, scaled_y as i32);
                 let collisions = position_counts.entry(pos_key).or_insert(0);
                 let offset = *collisions as f64 * 20.0;
@@ -138,5 +144,15 @@ mod tests {
         let scaled = Drawing::new(vec![(0.0, 0.0), (0.0, 0.0), (100.0, 100.0)])
             .scale_to_viewport(400.0, 400.0, 10.0);
         assert_ne!(scaled[0], scaled[1]);
+    }
+
+    /// A drawing has `y` pointing up and a viewport has it pointing down, so
+    /// the upper of two points must land at the smaller screen `y`, while `x`
+    /// keeps its direction.
+    #[test]
+    fn test_the_top_of_the_drawing_lands_at_the_top_of_the_viewport() {
+        let scaled = Drawing::new(vec![(0.0, 0.0), (10.0, 10.0)])
+            .scale_to_viewport(100.0, 100.0, 10.0);
+        assert_eq!(scaled, vec![(10.0, 90.0), (90.0, 10.0)]);
     }
 }
